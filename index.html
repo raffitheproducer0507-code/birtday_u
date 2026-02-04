@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>For My Eli 💖</title>
+
+<style>
+:root {
+  --pink-main: #ff4d6d;
+  --pink-soft: #ff8fab;
+  --bg-grad: linear-gradient(135deg, #ffc1d9, #ffe4ec);
+}
+
+* { box-sizing: border-box; font-family: 'Arial', sans-serif; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg-grad); display: flex; justify-content: center; min-height: 100vh; width: 100vw; overflow-x: hidden; }
+
+section {
+  display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  padding: 30px 20px; width: 100%; min-height: 100vh; animation: fadeIn .5s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+h1 { color: var(--pink-main); font-size: 2.4rem; margin-bottom: 16px; text-shadow: 2px 2px 0 white; }
+p { font-size: 1.4rem; font-weight: 700; color: #444; }
+
+button {
+  padding: 20px; border-radius: 50px; border: none; background: var(--pink-soft); color: #fff;
+  font-weight: 800; font-size: 1.3rem; width: 100%; max-width: 400px; margin-bottom: 14px;
+  box-shadow: 0 5px 15px rgba(255,143,171,.4); cursor: pointer;
+}
+button:active { transform: scale(.95); }
+.btn-main { background: var(--pink-main); }
+
+/* GALLERY STYLES */
+#memories-btn { display: none; background: #6a0572; animation: fadeIn 1s; }
+.overlay {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center;
+}
+.overlay img { max-width: 90%; max-height: 80%; border: 5px solid white; border-radius: 10px; }
+
+.grid { display: grid; gap: 10px; grid-template-columns: repeat(5, 1fr); margin: 20px 0; width: 100%; max-width: 400px; }
+.cell { aspect-ratio: 1; background: #fff; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 4px 0 #ddd; }
+
+.photo { width: 220px; height: 220px; border-radius: 50%; border: 8px solid #fff; object-fit: cover; margin-bottom: 20px; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+#surat-box { background: rgba(255,255,255,.95); padding: 26px; border-radius: 25px; max-width: 520px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+#surat-text { text-align: left; line-height: 1.8; font-size: 1.3rem; font-weight: 600; color: #333; }
+
+.gift { width: 180px; height: 130px; background: #ff6f91; border-radius: 20px; margin-bottom: 20px; animation: bounce 2s infinite; cursor: pointer; }
+@keyframes bounce { 0%,100%{transform:none;} 50%{transform:translateY(-18px);} }
+</style>
+</head>
+
+<body>
+
+<audio id="bgm" src="sky.mp3" loop></audio>
+<audio id="typingSound" src="typing.mp3"></audio>
+
+<div id="galleryOverlay" class="overlay" onclick="nextPhoto()">
+  <img id="galleryImg" src="">
+  <p style="position:absolute; bottom:20px; color:white;">Tap untuk lanjut...</p>
+</div>
+
+<section id="page-1" style="display:flex">
+  <div class="gift" onclick="openGift()"></div>
+  <h1>TAP KADO NYA 💖</h1>
+</section>
+
+<section id="page-mode">
+  <h1>Pilih Mode 💫</h1>
+  <button class="btn-main" onclick="setMode('ultah')">🎂 Ultah</button>
+  <button onclick="setMode('maaf')">🥺 Minta Maaf</button>
+  <button onclick="setMode('anniv')">💍 Anniversary</button>
+</section>
+
+<section id="page-menu">
+  <h1 id="modeTitle"></h1>
+  <button class="btn-main" onclick="ultahCheck()">🎁 Lanjut</button>
+  <button onclick="startBomb()">💣 Game Bom</button>
+  <button onclick="showPage('page-mode')" style="background:#bbb">Kembali</button>
+</section>
+
+<section id="page-feel">
+  <h1>Sebelum lanjut… 🤍</h1>
+  <p>Hari ini kamu ngerasa disayang gak?</p>
+  <button class="btn-main" onclick="showGift()">💖 Iya, banget!</button>
+  <button onclick="showGift()">🤍 Belum terlalu...</button>
+</section>
+
+<section id="page-bomb">
+  <h1>Hati-hati 💣</h1>
+  <p>Klik kotak yang aman!</p>
+  <div class="grid" id="bombGrid"></div>
+  <button onclick="showPage('page-menu')" style="background:#bbb">Nyerah</button>
+</section>
+
+<section id="page-gift">
+  <img src="eli.jpg" class="photo">
+  <div id="surat-box">
+    <div id="surat-text"></div>
+  </div>
+  <button id="memories-btn" onclick="startGallery()">📸 Lihat Kenangan Kita</button>
+  <button class="btn-main" style="margin-top:20px" onclick="waClose()">Boleh aku nemenin kamu hari ini? 🤍</button>
+</section>
+
+<script>
+const pages = document.querySelectorAll("section");
+const bgm = document.getElementById("bgm");
+const typingSound = document.getElementById("typingSound");
+const nomorWA = "6283129486122";
+let currentMode = "ultah";
+
+// --- KONFIGURASI FOTO MEMORIES ---
+const myPhotos = ["foto1.jpg", "foto2.jpg", "foto3.jpg"]; // Ganti dengan nama file fotomu
+let currentPhotoIdx = 0;
+
+function showPage(id){
+  pages.forEach(p=>p.style.display="none");
+  document.getElementById(id).style.display="flex";
+  window.scrollTo(0,0);
+}
+
+function openGift(){
+  bgm.volume = .4;
+  bgm.play().catch(()=>{});
+  showPage("page-mode");
+}
+
+function setMode(m){
+  currentMode = m;
+  const titles = { ultah: "Happy Birthday 🎂", maaf: "Aku Minta Maaf 🥺", anniv: "Happy Anniversary 💍" };
+  document.getElementById("modeTitle").textContent = titles[m];
+  showPage("page-menu");
+}
+
+function ultahCheck(){
+  if(currentMode === "ultah") showPage("page-feel");
+  else showGift();
+}
+
+function startBomb(){
+  showPage("page-bomb");
+  const grid = document.getElementById("bombGrid");
+  grid.innerHTML = "";
+  const bombPos = Math.floor(Math.random() * 25);
+  for(let i=0; i<25; i++){
+    const c = document.createElement("div");
+    c.className = "cell";
+    c.onclick = () => {
+      if(i === bombPos){
+        c.textContent = "💣"; c.style.background = "#333";
+        setTimeout(() => {
+          alert("Yahhh kena bom! 😜 Kasih aku 3 PAP lucu ya!");
+          location.href=`https://wa.me/${nomorWA}?text=Aku kalah main bom.. Ini 3 PAP lucu aku 🙈💖`;
+        }, 500);
+      } else {
+        c.textContent = "💖"; c.style.background = "#ffe4ec";
+      }
+    };
+    grid.appendChild(c);
+  }
+}
+
+function showGift(){
+  showPage("page-gift");
+  document.getElementById("memories-btn").style.display = "none"; // Reset tombol
+  const texts = {
+    ultah: "Selamat ulang tahun ya Eli 🤍\n\nHari ini bukan cuma soal umur kamu yang nambah, tapi tentang betapa bersyukurnya aku karena kamu ada.\n\nSemoga di usia sekarang, kamu lebih sering ngerasa tenang, dicintai, dan gak sendirian.\n\nAku ada di sini. Selalu.",
+    maaf: "Aku minta maaf ya Eli... 🥺\n\nAku tau aku sering bikin kamu kesel atau kurang peka. Makasih udah sabar menghadapi aku.\n\nAku bener-bener gak mau kehilangan kamu cuma gara-gara sifatku yang ini. Maafin aku ya? 🤍",
+    anniv: "Happy Anniversary Sayang... 💍\n\nMakasih ya udah mau jalan sejauh ini sama aku. Banyak naik turunnya, tapi aku bersyukur pilihannya tetep kamu.\n\nAyo bikin lebih banyak cerita lagi bareng-bareng! 🤍"
+  };
+  type(texts[currentMode], 50);
+}
+
+function type(t,s){
+  const el=document.getElementById("surat-text");
+  el.innerHTML=""; let i=0;
+  function run(){
+    if(i<t.length){
+      el.innerHTML+=t[i]=="\n"?"<br>":t[i];
+      typingSound.currentTime=0;
+      typingSound.play().catch(()=>{});
+      i++; setTimeout(run,s);
+    } else {
+      // Munculkan tombol memori setelah ketikan selesai
+      document.getElementById("memories-btn").style.display = "block";
+    }
+  };
+  run();
+}
+
+// GALLERY LOGIC
+function startGallery() {
+  currentPhotoIdx = 0;
+  document.getElementById("galleryImg").src = myPhotos[currentPhotoIdx];
+  document.getElementById("galleryOverlay").style.display = "flex";
+}
+
+function nextPhoto() {
+  currentPhotoIdx++;
+  if(currentPhotoIdx < myPhotos.length) {
+    document.getElementById("galleryImg").src = myPhotos[currentPhotoIdx];
+  } else {
+    document.getElementById("galleryOverlay").style.display = "none";
+  }
+}
+
+function waClose(){
+  location.href=`https://wa.me/${nomorWA}?text=Boleh 🤍`;
+}
+</script>
+</body>
+</html>
